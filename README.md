@@ -43,6 +43,10 @@ pps auth
 # 로그인 후 PPS 웹 설정에서 GitHub 계정을 연동해야 create 등을 사용할 수 있습니다.
 ```
 
+열린 PPS 웹에서 계정과 확인 코드를 확인한 뒤 승인하세요. 다른 기기로 승인하려면 `pps auth --device`를 사용하세요.
+
+표시 언어는 컴퓨터 설정을 따르며 한국어와 영어를 지원합니다. 감지할 수 없거나 지원하지 않는 언어는 영어로 표시됩니다. `pps config set language ko`로 저장하고, `pps config set language auto`로 자동 감지를 복원하세요. `pps --lang en --help`는 이번 실행에만 영어를 사용합니다.
+
 ### 1. 문제 생성, 편집, 테스트, 동기화
 
 ```sh

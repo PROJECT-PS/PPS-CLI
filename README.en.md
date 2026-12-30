@@ -39,6 +39,10 @@ pps auth
 # After signing in, connect your GitHub account in PPS web settings before using create and related commands.
 ```
 
+Check your account and the code on the PPS website before approving. Use `pps auth --device` to approve on another device.
+
+Display language follows your computer's language. Korean and English are supported, with English as the fallback. Save a preference with `pps config set language en`, restore detection with `pps config set language auto`, or use `pps --lang ko --help` for one command.
+
 ### 1. Create, edit, test, and synchronize a problem
 
 ```sh

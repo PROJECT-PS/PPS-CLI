@@ -8,7 +8,7 @@
 
 ## 1. 먼저 알아둘 실행 원칙
 
-PPS CLI에서 설정 질문을 사용할 수 있는 명령은 `pps auth`와 `pps create`입니다. `pps polygon`은 데이터가 있는 대상 경로를 교체하기 직전에만 y/n을 확인하며, 자동화에서는 `--force`로 승인 사실을 명시합니다. 그 밖의 명령은 질문을 띄우지 않고 위치 인자, 옵션, 문서화된 기본값만 사용합니다.
+`pps auth`는 웹 승인을 요청하고 `pps create`는 생략한 설정을 물어봅니다. `pps polygon`은 데이터가 있는 대상 경로를 교체하기 직전에만 y/n을 확인하며, 자동화에서는 `--force`로 승인 사실을 명시합니다. 그 밖의 명령은 질문을 띄우지 않고 위치 인자, 옵션, 문서화된 기본값만 사용합니다.
 
 ```sh
 pps --help
@@ -59,13 +59,34 @@ pps completion powershell
 
 ```sh
 pps auth
-pps auth --username alice
+pps auth --no-browser
+pps auth --device
 pps auth status
 pps auth status --json
 pps auth logout
 ```
 
-`pps auth`는 아이디와 비밀번호를 안전하게 입력받습니다. `--username`을 주면 아이디 질문만 생략하고 비밀번호는 항상 터미널에서 읽습니다. 로그인 토큰을 명령행 옵션이나 셸 기록에 남기는 방식은 지원하지 않습니다.
+웹에서 PPS 계정과 터미널의 확인 코드를 확인한 뒤 직접 시작한 요청만 승인하세요. 로그인 화면이 나오면 로그인 후 승인 화면으로 돌아갑니다. 다른 계정으로 바꿔 승인할 수도 있습니다.
+
+- `pps auth`는 기본 브라우저를 엽니다. 같은 컴퓨터에서 직접 링크를 열려면 `pps auth --no-browser`를 사용하세요. 링크는 5분간 유효합니다.
+- `pps auth --device`는 휴대폰 등 다른 기기에서 [PPS 기기 승인](https://project-ps.com/device)으로 이동해 8자리 코드를 입력하는 방식입니다. 코드는 10분간 유효합니다. SSH와 브라우저가 없는 환경에서는 자동으로 이 방식을 사용합니다.
+- `--json`을 쓰면 로그인 안내는 표준 오류에, 로그인 결과는 표준 출력에 표시됩니다. 결과에는 세션 인증값이 포함되지 않습니다.
+- `pps auth logout`은 현재 CLI 세션을 종료합니다. `pps auth logout --all`은 웹을 포함한 모든 기기에서 로그아웃합니다. 웹 설정에서도 기기별로 세션을 종료할 수 있습니다.
+
+### 표시 언어
+
+기본값 `auto`는 컴퓨터의 언어를 따릅니다. 한국어와 영어를 지원하며 감지하지 못한 언어나 지원하지 않는 언어에는 영어를 사용합니다. 이번 실행의 `--lang` 옵션이 저장된 설정에 우선합니다.
+
+```sh
+pps config set language ko
+pps auth status --lang en
+pps config set language auto
+pps config show
+```
+
+`pps config show`의 `language`는 저장한 설정이고 `effective_language`는 실제 표시 언어입니다. `pps config unset language`로도 자동 감지를 복원할 수 있습니다. `--language`와 `-l`은 계속 제출할 소스 코드의 언어를 선택합니다. JSON의 필드명은 바뀌지 않습니다.
+
+### 세션 보관
 
 인증 파일은 운영체제 사용자만 읽을 수 있도록 저장됩니다.
 
@@ -74,7 +95,7 @@ pps auth logout
 | Linux / macOS | `~/.pps/config.json` |
 | Windows | `%APPDATA%\PPS\config.json` |
 
-세션이 만료되면 `pps auth`를 다시 실행하세요. `pps auth logout`은 저장된 토큰과 유저 정보를 제거합니다.
+세션이 만료되거나 폐기되면 `pps auth`를 다시 실행하세요.
 
 ## 4. 가장 빠른 시작: 인증 없이 로컬 패키지 만들기
 

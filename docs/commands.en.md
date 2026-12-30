@@ -2,7 +2,7 @@
 
 [한국어](commands.md)
 
-Invalid input prints contextual command help. Add `--json` to supported API-oriented commands for machine-readable output. Only `pps auth` and `pps create` ask setup questions. `pps polygon` asks for y/n only before replacing a populated destination; use `--force` for explicitly approved automation. Other commands use arguments, options, or documented defaults.
+Invalid input prints contextual command help. Add `--json` to supported API-oriented commands for machine-readable output. `pps auth` requests approval in a browser. `pps create` asks about missing settings. `pps polygon` asks for y/n only before replacing a populated destination; use `--force` for explicitly approved automation. Other commands use arguments, options, or documented defaults.
 
 The [Korean workbook](commands.md) includes a complete first-problem tutorial covering the package layout, `config.json`, generators, the main solution and test solutions, local/Docker testing, remote validation, deployment, and submissions.
 
@@ -28,6 +28,26 @@ pps auth
 pps auth status
 pps auth logout
 ```
+
+Check the account and matching code on the PPS website. Approve only a request you started. If you need to sign in, PPS returns you to the approval screen. You can switch accounts before approving.
+
+- `pps auth` opens the default browser. Use `pps auth --no-browser` to open the link yourself on the same computer within five minutes.
+- `pps auth --device` gives you ten minutes to enter an eight-character code on the [PPS device page](https://project-ps.com/device) using a trusted phone or another computer. SSH and headless environments use this flow automatically.
+- With `--json`, instructions go to stderr and the result goes to stdout. The result excludes session credentials.
+- `pps auth logout` ends this CLI session. `pps auth logout --all` signs out every device, including browsers. You can revoke individual sessions in PPS web settings.
+
+## Display language
+
+The default, `auto`, uses the computer's language. PPS supports Korean and English and falls back to English when detection fails or the language is unsupported. The one-command `--lang` option takes priority over saved preferences.
+
+```sh
+pps config set language en
+pps auth status --lang ko
+pps config set language auto
+pps config show
+```
+
+`pps config show` reports both the saved `language` and the current `effective_language`. Use `pps config unset language` to restore detection. The `--language` and `-l` options still select the programming language of a submission. JSON field names stay the same.
 
 ## Problem packages
 
